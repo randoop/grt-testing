@@ -452,20 +452,22 @@ esac
 #===============================================================================
 
 # Path to the replacement and exclusion files for the replacecall agent.
+# Each replacement file disables the default replacement of System.exit.  A subject program that has
+# no replacement file of its own uses one that does only that.
 REPLACEMENT_FILE_PATH="$SCRIPT_DIR/program-config/$SUBJECT_PROGRAM/replacecall-replacements.txt"
+if [ ! -f "$REPLACEMENT_FILE_PATH" ]; then
+  REPLACEMENT_FILE_PATH="$SCRIPT_DIR/program-config/replacecall-keep-exit.txt"
+fi
 EXCLUSION_FILE_PATH="$SCRIPT_DIR/program-config/$SUBJECT_PROGRAM/replacecall-exclusions.txt"
 
-# Configure method call replacements and/or exclusions to avoid undesired behaviors during test
-# generation.
-# Map subject programs to their respective replacement files.
-declare -A replacement_files=(
+# Configure exclusions to avoid undesired behaviors during test generation.
+# Map subject programs to their respective exclusion options.
+declare -A exclusion_options=(
   # Do not wait for user input
   ["easymock-3.2"]="--dont-transform=$EXCLUSION_FILE_PATH"
   ["javax.mail-1.5.1"]="--dont-transform=$EXCLUSION_FILE_PATH"
-  ["jcommander-1.35"]="--replacement-file=$REPLACEMENT_FILE_PATH"
 )
-# Do not replace System.exit, which the replacecall agent replaces by default.
-REPLACECALL_COMMAND="$REPLACECALL_JAR=--disable-default-replacement=java.lang.System.exit(int) ${replacement_files[$SUBJECT_PROGRAM]:-}"
+REPLACECALL_COMMAND="$REPLACECALL_JAR=--replacement-file=$REPLACEMENT_FILE_PATH ${exclusion_options[$SUBJECT_PROGRAM]:-}"
 
 #===============================================================================
 # Test generator command configuration
