@@ -1,0 +1,3 @@
+// Replacement file for a subject program that has no replacements of its own.
+// Do not replace System.exit, which the replacecall agent replaces by default.
+java.lang.System.exit(int)  DO-NOT-REPLACE
